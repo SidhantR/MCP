@@ -89,6 +89,29 @@ export function createCreatorOpsServer() {
       ],
     }),
   );
+
+  server.registerPrompt('plan_next_video', 
+  {
+    title: 'Plan next video',
+    description: 'Recommend a video from backlog',
+    // information the prompt needs from the user/client.
+    argsSchema: z.object({
+        focusArea: z.enum(categories).describe("Backend category"),
+      }),
+  }, 
+  ({focusArea}) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: `Plan a video in the ${focusArea} category using ${editorialGuidelinesUri}.
+Call list_content_ideas for ${focusArea}, pick one, and call get_launch_brief with its ID.
+If the user gives a number of days, pass it as availableDays. Summarize the pick, recording hours, and prep assets.`,
+          },
+        },
+      ]
+  }))
 	
 
 	return server
